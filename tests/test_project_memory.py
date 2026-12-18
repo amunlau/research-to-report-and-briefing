@@ -453,6 +453,9 @@ class MemoryBehavior(unittest.TestCase):
             def __init__(self, stream):
                 self.stream = stream
 
+            def fileno(self):
+                return self.stream.fileno()
+
             def __enter__(self):
                 return self
 

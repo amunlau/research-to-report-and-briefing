@@ -213,6 +213,70 @@ def reject_json_constant(value):
     raise ValueError('Non-finite JSON constant is not supported: ' + value)
 
 
+def entry_field(front, key):
+    """Check this package's top-level text fields, not arbitrary YAML."""
+    lines = front.splitlines()
+    names = (key, "'" + key + "'", '"' + key + '"')
+    matches = []
+    for index, line in enumerate(lines):
+        field, colon, value = line.partition(":")
+        if colon and field.rstrip() in names and (not value or value[0].isspace()):
+            matches.append((index, value.strip()))
+    if len(matches) != 1:
+        return ""
+    index, value = matches[0]
+    # The next top-level key must never count as a missing description.
+    if key == "description":
+        following = iter(lines[index + 1:])
+        # The scalar (including a block indicator) may start on the next line.
+        while not value or value.startswith("#"):
+            line = next(following, None)
+            if line is None or (line and not line[0].isspace() and not line.startswith("#")):
+                return ""
+            value = line.strip()
+        block = value.startswith(("|", ">"))
+        # YAML permits the indentation and chomping indicators in either order.
+        if block and not re.fullmatch(r"[|>](?:[1-9][+-]?|[+-][1-9]?)?(?:\s+#.*)?", value):
+            return ""
+        width = re.search(r"[1-9]", value.split("#", 1)[0]) if block else None
+        indent = int(width[0]) if width else None
+        body = [] if block else [value]
+        for line in following:
+            if line and not line[0].isspace():
+                break
+            if block and line.strip():
+                spaces = len(line) - len(line.lstrip(" "))
+                if indent is None:
+                    indent = spaces
+                if not indent or spaces < indent:
+                    if line.lstrip().startswith("#"):
+                        break
+                    return ""
+            if block or not line.lstrip().startswith("#"):
+                body.append(line.strip())
+        if block:
+            return "\n".join(body).strip()
+        value = " ".join(body).strip()
+    if value.startswith(("'", '"')):
+        quoted = re.fullmatch(r"""('(?:[^']|'')*'|"(?:[^"\\]|\\.)*")(?:\s+#.*)?""", value)
+        if not quoted:
+            return ""
+        literal = quoted[1][1:-1]
+        if quoted[1].startswith('"') and "\\" in literal:
+            try:
+                literal = json.loads(quoted[1])
+            except ValueError:
+                # YAML also permits non-JSON escapes. Leave those to the host.
+                pass
+        return literal if key == "name" else literal.strip()
+    value = re.split(r"\s+#", value, maxsplit=1)[0].strip()
+    if (re.search(r"^[#\[{]|(?:^-|:)(?:\s|$)", value)
+            or value.lower() in {"null", "~", "true", "false"}
+            or re.fullmatch(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", value)):
+        return ""
+    return value
+
+
 def package_check():
     problems = []
     manifest = None
@@ -224,12 +288,10 @@ def package_check():
         if not front:
             problems.append("SKILL.md has no YAML frontmatter block.")
         else:
-            # This is a small package check, not a general-purpose YAML parser.
-            name = re.search(r"(?m)^name:\s*[\"']?([a-z0-9-]+)[\"']?\s*$", front[1])
-            if not name or name[1] != NAME or SOURCE.name != NAME:
+            if entry_field(front[1], "name") != NAME or SOURCE.name != NAME:
                 problems.append("Folder name and frontmatter name must match " + NAME + ".")
-            if not re.search(r"(?m)^description:\s*\S", front[1]):
-                problems.append("SKILL.md needs a nonempty description.")
+            if not entry_field(front[1], "description"):
+                problems.append("SKILL.md needs one nonempty description.")
         for relative in manifest["files"]:
             path = SOURCE / relative
             if path.suffix == ".json":

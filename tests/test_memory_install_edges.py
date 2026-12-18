@@ -47,6 +47,120 @@ class MemoryInstallEdges(unittest.TestCase):
         self.assertEqual(self.run_memory('init', '--topic', 'Fixture', '--deliverable', 'report')[0], 0)
         return self.root / '.research-briefing/project.json'
 
+    def test_review_rejects_snapshot_redirected_to_an_old_config_copy(self):
+        cfg = self.init()
+        (self.root / 'report.md').write_bytes(b'test')
+        data = json.loads(cfg.read_text(encoding='utf-8'))
+        data['delivery']['expected_artifacts'] = [
+            {'kind': 'report', 'path': 'report.md', 'version': '1', 'required': True}]
+        cfg.write_text(json.dumps(data), encoding='utf-8')
+        self.assertEqual(self.run_memory('snapshot', '--label', 'v', '--expected')[0], 0)
+        manifest = cfg.parent / 'snapshots/v.json'
+        frozen = json.loads(manifest.read_text(encoding='utf-8'))
+        (self.root / 'backup.json').write_bytes(cfg.read_bytes())
+        self.assertEqual(self.run_memory('update', '--stage', 'reviewing')[0], 0)
+        self.assertEqual(self.run_memory('verify', '--manifest', str(manifest))[0], 1)
+        frozen['config_identity']['path'] = 'backup.json'
+        manifest.write_text(json.dumps(frozen), encoding='utf-8')
+        code, report = self.run_memory('verify', '--manifest', str(manifest))
+        self.assertEqual(code, 2, report)
+        self.assertIn('project.json', report['message'])
+
+    def test_review_update_preserves_existing_pending_file(self):
+        cfg = self.init()
+        original = cfg.read_bytes()
+        collision = cfg.parent / '.project-pending-existing.json'
+        collision.write_bytes(b'other update')
+        with patch.object(memory.uuid, 'uuid4', return_value=argparse.Namespace(hex='existing')):
+            self.assertEqual(self.run_memory('update', '--stage', 'drafting')[0], 2)
+        self.assertEqual(cfg.read_bytes(), original)
+        self.assertEqual(collision.read_bytes(), b'other update')
+
+    def test_review_interrupted_write_preserves_a_concurrent_edit(self):
+        target = self.root / 'report.md'
+        original_open = Path.open
+
+        class Interrupted:
+            def __init__(self, stream):
+                self.stream = stream
+
+            def __enter__(self):
+                return self
+
+            def fileno(self):
+                return self.stream.fileno()
+
+            def write(self, payload):
+                self.stream.write(payload[:4])
+                raise OSError('interrupted')
+
+            def __exit__(self, *args):
+                self.stream.close()
+                with original_open(target, 'wb') as other:
+                    other.write(b'edit')
+
+        def failing_open(path, mode='r', *args, **kwargs):
+            stream = original_open(path, mode, *args, **kwargs)
+            return Interrupted(stream) if mode == 'xb' else stream
+
+        with patch.object(Path, 'open', failing_open):
+            with self.assertRaisesRegex(OSError, 'interrupted'):
+                memory.write_new(target, 'original')
+        self.assertEqual(target.read_bytes(), b'edit')
+
+    def test_review_batch_rollback_preserves_intervening_edits_and_replacements(self):
+        first, second, third, last = (self.root / name for name in ('a', 'b', 'c', 'd'))
+        original = memory.write_new
+
+        def inject(path, text):
+            if path == last:
+                first.write_bytes(b'user edit')
+                replacement = self.root / 'other'
+                replacement.write_bytes(b'initial')
+                os.replace(replacement, second)
+                raise OSError('simulated failure')
+            return original(path, text)
+
+        with patch.object(memory, 'write_new', side_effect=inject):
+            with self.assertRaisesRegex(OSError, 'simulated failure'):
+                memory.create_batch(dict.fromkeys((first, second, third, last), 'initial'))
+        self.assertFalse(third.exists())
+        self.assertEqual(first.read_bytes(), b'user edit')
+        self.assertEqual(second.read_bytes(), b'initial')
+
+    def test_review_update_rejects_changed_candidate_and_preserves_it(self):
+        cfg = self.init()
+        before = cfg.read_bytes()
+        original = memory.write_new
+        paths = []
+
+        def inject(path, text):
+            identity = original(path, text)
+            if path.name.startswith('.project-pending-'):
+                path.write_bytes(b'other writer')
+                paths.append(path)
+            return identity
+
+        with patch.object(memory, 'write_new', side_effect=inject):
+            code, report = self.run_memory('update', '--stage', 'researching')
+        self.assertEqual(code, 2, report)
+        self.assertEqual(before, cfg.read_bytes())
+        self.assertEqual(paths[0].read_bytes(), b'other writer')
+
+    def test_review_template_points_to_live_settings_after_promotion(self):
+        topic = '报告 {{deliverables}} 示例'
+        self.assertEqual(self.run_memory('init', '--topic', topic, '--deliverable', 'report')[0], 0)
+        self.assertEqual(self.run_memory('update', '--memory-profile', 'full',
+                                         '--stage', 'drafting', '--add-deliverable', 'slides')[0], 0)
+        cfg = json.loads((self.root / '.research-briefing/project.json').read_text(encoding='utf-8'))
+        docs = {key: (self.root / rel).read_text(encoding='utf-8')
+                for key, rel in cfg['memory_documents'].items()}
+        for key in ('progress', 'standards', 'quality'):
+            self.assertIn(topic, docs[key])
+            self.assertIn('project.json', docs[key])
+        self.assertIn('current_stage', docs['progress'])
+        self.assertNotIn('当前阶段：辅助记录初始化', docs['progress'])
+
     def test_fingerprint_rejects_same_size_and_timestamp_file_replacement(self):
         path = self.root / 'report.md'
         path.write_bytes(b'old report')

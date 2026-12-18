@@ -13,6 +13,7 @@ import math
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 import uuid
 from urllib.parse import quote
@@ -60,16 +61,53 @@ def require(condition, message):
         raise MemoryError(message)
 
 
+def same_file(path, identity):
+    current = path.lstat()
+    return (identity.st_ino != 0 and stat.S_ISREG(current.st_mode)
+            and not (getattr(current, 'st_file_attributes', 0) &
+                     getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400))
+            and os.path.samestat(current, identity))
+
+
+def unchanged_write(path, receipt):
+    identity, digest = receipt
+    return (same_file(path, identity) and fingerprint(path)['sha256'] == digest
+            and same_file(path, identity))
+
+
+def rollback(created):
+    """Leave late edits and replacements intact, preserving the original error."""
+    for path, receipt in reversed(created.items()):
+        try:
+            if unchanged_write(path, receipt):
+                path.unlink()
+        except (OSError, MemoryError):
+            continue
+
+
 def write_new(path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
-    stream = (path.open('xb') if isinstance(payload, bytes)
-              else path.open('x', encoding='utf-8', newline='\n'))
+    raw = payload if isinstance(payload, bytes) else payload.encode('utf-8')
+    digest = hashlib.sha256(raw).hexdigest()
+    stream = path.open('xb')
+    identity = None
     try:
         with stream:
-            stream.write(payload)
+            identity = os.fstat(stream.fileno())
+            stream.write(raw)
     except BaseException:
-        path.unlink()
+        try:
+            if identity is not None and same_file(path, identity):
+                # A concurrent edit can keep the file ID. Only remove a prefix
+                # of our own interrupted write, never unrelated new content.
+                with open(path, 'rb') as partial:
+                    contents = partial.read(len(raw) + 1)
+                if raw.startswith(contents) and same_file(path, identity):
+                    path.unlink()
+        except OSError:
+            pass
         raise
+    return identity, digest
 
 
 def inside(root, value, relative=False):
@@ -297,13 +335,10 @@ def validate_config(root, data):
 def render_documents(root, config, history=None):
     resources = load_json(Path(__file__).resolve().parent.parent / 'assets/memory-templates.json')
     documents, mapping = {}, {}
-    values = {'topic': config['topic'], 'deliverables': '、'.join(config['deliverables'])}
     for item in resources['profiles'][config['memory_profile']]:
         bodies = []
         for key in item['keys']:
-            text = resources['templates'][key]
-            for name, value in values.items():
-                text = text.replace('{{' + name + '}}', value)
+            text = resources['templates'][key].replace('{{topic}}', config['topic'])
             if len(item['keys']) > 1:
                 text = re.sub(r'^(#{1,5}) ', r'\1# ', text, flags=re.MULTILINE)
             bodies.append(text.rstrip())
@@ -328,14 +363,12 @@ def render_documents(root, config, history=None):
 def create_batch(documents):
     collisions = [str(p) for p in documents if p.exists()]
     require(not collisions, 'Existing files are preserved; operation stopped: ' + ', '.join(collisions))
-    created = []
+    created = {}
     try:
         for path, text in documents.items():
-            write_new(path, text)
-            created.append(path)
+            created[path] = write_new(path, text)
     except BaseException:
-        for path in reversed(created):
-            path.unlink()
+        rollback(created)
         raise
     return created
 
@@ -403,16 +436,17 @@ def update(args):
         return 0
     created = create_batch(documents)
     temporary = cfg.with_name('.project-pending-' + uuid.uuid4().hex + '.json')
+    pending = None
     try:
         validate_config(root, data)
-        write_new(temporary, encoded(data))
+        pending = write_new(temporary, encoded(data))
+        require(unchanged_write(temporary, pending), 'Pending configuration changed during update.')
         require(fingerprint(cfg) == original_identity, 'Configuration changed during update; retry after reading it.')
         os.replace(temporary, cfg)
     except BaseException:
-        if temporary.exists():
-            temporary.unlink()
-        for path in reversed(created):
-            path.unlink()
+        if pending is not None:
+            rollback({temporary: pending})
+        rollback(created)
         raise
     emit({'status': 'updated', 'schema_version': SCHEMA, 'tool_version': VERSION, 'deliverables': data['deliverables'],
           'memory_profile': data['memory_profile'], 'created': [p.relative_to(root).as_posix() for p in created]})
@@ -511,6 +545,9 @@ def verify(args):
         entry = data['config_identity']
         object_fields(entry, ('path', 'bytes', 'sha256'), 'Config identity')
         path, _ = inside(root, entry['path'], relative=True)
+        if data['schema_version'] == SCHEMA:
+            active, _ = inside(root, META + '/project.json')
+            require(path == active, 'Snapshot must bind the active .research-briefing/project.json.')
         require(type(entry['bytes']) is int and entry['bytes'] >= 0 and isinstance(entry['sha256'], str)
                 and re.fullmatch(r'[0-9a-f]{64}', entry['sha256']), 'Invalid config identity.')
         config_status = 'missing' if not path.is_file() else 'match' if fingerprint(path) == {'bytes': entry['bytes'], 'sha256': entry['sha256']} else 'changed'

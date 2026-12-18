@@ -6,9 +6,7 @@
 
 技术PPT默认采用紧凑充实的报告风，以三至四个主要文字层级、选择性强调和清楚分组组织较多有效内容，不统一提高正文起点；关键机制的完整运行、代表算例与因果进入页面，完整口语稿写入备注，实际PPTX逐页复查。版本差异见[CHANGELOG](CHANGELOG.md)，方法与来源见[技术页面](references/technical-explanation-pages.md)，已有项目的兼容方式见[版本与项目升级](references/release-history.md)。
 
-历史验证结果保留当时版本与范围，当前结果见[验证说明](docs/validation.md)。
-
-本版还修复了验收清单交叉核对、异常JSON处理、PPTX提取的XML识别和输出失败清理，以及含括号的Markdown资源链接检查；配套命令与回归说明同步更新。JSON输入边界、兼容方式及本轮实际检查见[版本与项目升级](references/release-history.md)。
+使用时从[技能入口](SKILL.md)按任务选取参考。维护源码时先读[仓库指令](AGENTS.md)。实际检查范围与历次结果见[验证说明](docs/validation.md)。
 
 在段落组织、指代、句间关系及按权限修订的[中文写作能力](tests/writing-coherence/README.md)基础上，v4.0.0强化专业口语备注、页面与讲稿共同设计，以及[PPT用语、对象与理解对应](references/ppt-language-clarity.md)。默认讲稿不附来源，完整记录和页块关联继续保全；共用技术限定按[集中简述](references/writing-and-editing.md#ppt技术限定的集中与简述)减少重复。行为复测入口见[备注回归](tests/speaker-notes/README.md)与[表达回归](tests/ppt-language-clarity/README.md)。
 
@@ -32,7 +30,9 @@ PPT制作遵守[页面与备注共同叙事](references/slide-notes-alignment.md
 
 以研究问题组织来源、事实与论证，定稿时回收哪些问题已回答、有限回答或仍未解决；摘要保留影响结论的条件。仅交付报告时，不要求PPT页面计划、演讲备注或时间账。转换为最终文件后，核对章节、数字、图表、引用及限制条件是否保留。
 
-项目记忆保存当前成果、证据入口、缺口、变更影响和下一步，支持中断恢复与增量修订；小任务可用简短记录。工作快照可以保存未完成状态，验收记录只对应实际完成的检查与文件身份。来源、内容或成品变化后，应重做受影响的检查。结构助手辅助发现缺项，论证与表达仍须结合实际内容审阅。
+使用访谈、录屏或试讲材料时，分别核对[声音、画面、字幕和转写](references/material-intake.md#录音录屏与转写稿)，按版本和时段保留证据。仅凭文字可以检查讲稿是否顺口，实际语速和翻页配合需用相应的录音或录像核实。
+
+按本轮范围恢复工作。只读审阅或只在对话中交一页备注时，不回写项目。获准维护的项目用[项目记忆](references/project-memory.md)保存成果、证据入口、缺口、变更影响和下一步。项目的成果范围和阶段以当前 `.research-briefing/project.json` 为准。工作快照可以保存未完成状态，验收记录只对应已检查的文件和范围。
 
 ### PPT 与文字的默认要求
 
@@ -155,10 +155,11 @@ Claude Code 示例：
 | 读取技能、组织研究与写作 | 支持技能的宿主及资料读取能力 |
 | 运行本包四个助手 | Python 3.9+，仅标准库 |
 | 从零联网调研 | 宿主可用的检索和来源阅读工具 |
+| 录音、录屏与试讲 | 按任务确认音轨、画面、转写及时间定位的实际可用范围 |
 | 制作 PPTX | 可用制作引擎；优先已安装的 `ppt-master` 及其依赖，也可采用满足任务要求的替代能力 |
 | 核对最终版面 | 能处理最终 PPTX 的渲染器、实际字体及查看能力 |
 
-本仓库提供流程、参考说明、内容契约和检查助手，没有内置 PPT Master、Office、LibreOffice、字体或搜索服务，也无需安装方法调研中提到的全部 skills。制作前应发现实际引擎和版本，按其真实接口执行。
+本仓库提供流程、参考说明、内容契约和检查助手，没有内置 PPT Master、Office、LibreOffice、字体或搜索服务。制作前核对实际引擎和版本。[遇到阻碍时](references/execution-and-integration.md#遇到阻碍时)，能保持格式和编辑性的可换工具继续。需要改交网页或图片时，先交付其余能独立完成的成果，取得同意后再制作替代品。
 
 按成果检查所需字体：PPT默认微软雅黑，报告默认宋体与Times New Roman。字体缺失时按项目约定处理，记录实际替代与未满足项，随后重新检查版面；严格指定字体或模板时不能静默替换。原生编辑性、完整备注及证据要求不会因换平台而自动降低。
 
@@ -169,6 +170,7 @@ Windows 与 Linux 共用源文件；跨平台设计不等于所有系统与宿�
 | 位置 | 内容 |
 | --- | --- |
 | [SKILL.md](SKILL.md) | 共享入口与按阶段加载流程 |
+| [AGENTS.md](AGENTS.md) | 维护本仓库源码的指令，适用范围见 [Codex 说明](docs/setup-codex.md#5-维护这份技能源码) |
 | [references/](references/) | 研究、写作、图表、PPT 制作、项目记忆与适配说明 |
 | [assets/](assets/) | JSON 契约、视觉配置、时间账及验收示例 |
 | [scripts/](scripts/) | 安装、项目记忆、内容审查和 PPTX 提取助手 |
@@ -199,4 +201,4 @@ git diff --cached --check
 
 本仓库以 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh)（署名-非商业性使用）授权，完整条款见 [LICENSE](LICENSE)。允许非商业使用、修改与再分发；**禁止商用**；**分发或二次开发（含改编、衍生作品）对外提供时，须署名并引用本源仓库** [amunlau/research-to-report-and-briefing](https://github.com/amunlau/research-to-report-and-briefing)。外部工具与引用材料仍遵循各自许可。商业使用请联系仓库维护者另行授权。
 
-格式依据 [Agent Skills 规范](https://agentskills.io/specification)。安装惯例核对于 2026-10-21，参见 [Codex 技能文档](https://learn.chatgpt.com/docs/build-skills)与 [Claude Code 技能文档](https://code.claude.com/docs/en/skills)；宿主规则变化时以实际版本为准。无需把本包复制到 `AGENTS.md` 或 `CLAUDE.md`，也无需先制作插件才能按上述方式本地使用。
+格式依据 [Agent Skills 规范](https://agentskills.io/specification)。[Codex 技能文档](https://learn.chatgpt.com/docs/build-skills)核对于 2026-12-17，[Claude Code 技能文档](https://code.claude.com/docs/en/skills)核对于 2026-10-21。宿主规则变化时以实际版本为准。无需把本包复制到 `AGENTS.md` 或 `CLAUDE.md`，也无需先制作插件才能在本地使用。

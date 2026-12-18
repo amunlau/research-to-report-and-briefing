@@ -150,6 +150,53 @@ class SetupInputEdges(unittest.TestCase):
             code, result = self.check_cli()
         self.assertEqual((code, result['text']), (0, '中文😀'))
 
+    def test_discovery_rejects_missing_description_before_metadata(self):
+        for value in ('', '   ', '>-', '|\n  ', '""', "'   '", '# placeholder', 'null',
+                      '~', '[]', '{}', '>-\n  ', '\n  ""', '# comment\n  null', '\n  - item',
+                      '"未闭合\n  仍未闭合', '"\n  "', '>2-\n  ', '|-2\n  ', '>0\n  invalid',
+                      '\n  >-', '# description\n  | # empty\n  '):
+            with self.subTest(value=value):
+                front = self.front.replace('Fixture', value + '\nmetadata:\n  version: "4.0.0"')
+                self.entry.write_text(front, encoding='utf-8')
+                code, report = self.check_cli()
+                self.assertEqual(code, 1)
+                self.assertIn('description', ' '.join(report['package_problems']))
+
+    def test_discovery_requires_matching_name_quotes_and_unique_keys(self):
+        for front in (self.front.replace(setup.NAME, '"' + setup.NAME),
+                      self.front.replace(setup.NAME, "' " + setup.NAME + "'"),
+                      self.front.replace(setup.NAME, setup.NAME + "'"),
+                      self.front.replace('description:', 'name: another\ndescription:'),
+                      self.front.replace('Fixture', 'Fixture\ndescription: second')):
+            with self.subTest(front=front):
+                self.entry.write_text(front, encoding='utf-8')
+                self.assertEqual(self.check_cli()[0], 1)
+
+    def test_discovery_allows_quoted_and_block_descriptions(self):
+        for value in ('"研究 #1" # note', "'技术汇报'", '>-\n  第一行\n  第二行',
+                      '| # header\n  研究与汇报', '以问题为起点\n  整理材料', '\n  "研究 #2"',
+                      '"研究\n  与汇报" # note', "'用户''s\n  技术分析'", '>2-\n  研究与报告',
+                      '|+2 # header\n  研究与报告', '>2\n  研究与报告', '"123"',
+                      '"材料: 调研"', '检索 https://example.org', '研究：技术报告',
+                      '\n  >-\n  Note: text', '# description\n  |-\n    Note: text'):
+            with self.subTest(value=value):
+                front = self.front.replace(setup.NAME, "'" + setup.NAME + "' # name")
+                self.entry.write_text(front.replace('Fixture', value), encoding='utf-8')
+                self.assertEqual(self.check_cli()[0], 0)
+
+    def test_review_discovery_rejects_nonscalar_or_empty_descriptions(self):
+        for value in ('123', '-3.5', 'null', '语言: 中文', '\n  zh: 调研', r'"\t\n"',
+                      r'"\u0020"', '|2\n  ', '>-2\n 不足两格'):
+            with self.subTest(value=value):
+                self.entry.write_text(self.front.replace('Fixture', value), encoding='utf-8')
+                self.assertEqual(self.check_cli()[0], 1)
+
+    def test_review_discovery_detects_duplicate_quoted_keys(self):
+        for extra in ('"description": another', "'name': duplicate"):
+            with self.subTest(extra=extra):
+                self.entry.write_text(self.front.replace('Fixture', 'Fixture\n' + extra), encoding='utf-8')
+                self.assertEqual(self.check_cli()[0], 1)
+
     def test_inline_balanced_parentheses_and_titles(self):
         for tail in ('', ' "a title (with parentheses)"', " 'a title'", ' (a title)'):
             with self.subTest(tail=tail):
