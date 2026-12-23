@@ -39,9 +39,9 @@
 
 ## 版本与来源
 
-当前版本：**v4.0.0**。变更摘要维护在 [CHANGELOG](CHANGELOG.md)，项目迁移细节见[版本与项目升级](references/release-history.md)。同版本内容通过 Git 提交区分。
+当前版本：**v4.1.0**。变更摘要维护在 [CHANGELOG](CHANGELOG.md)，项目迁移细节见[版本与项目升级](references/release-history.md)。同版本内容通过 Git 提交区分。
 
-升级源码版本时同步`SKILL.md`的`metadata.version`、`scripts/project_memory.py`的`VERSION`、README及宿主安装页。文档统一以`v4.0.0`形式标明当前版本，机器字段保持纯数字SemVer（如`4.0.0`）；版本说明只记录版本号、能力变化和兼容方式。按实际变更维护Schema和可选示例自己的版本，不全局替换历史验证记录、旧项目的`skill_version`或上游引擎版本。
+升级源码版本时同步`SKILL.md`的`metadata.version`、`scripts/project_memory.py`的`VERSION`、README及宿主安装页。文档统一以`v4.1.0`形式标明当前版本，机器字段使用不带前缀的SemVer（如`4.1.0`）；版本说明只记录版本号、能力变化和兼容方式。按实际变更维护Schema和可选示例自己的版本，不全局替换历史验证记录、旧项目的`skill_version`或上游引擎版本。
 
 本仓库采用 [CC BY-NC 4.0](LICENSE)：非商业使用须署名并保留许可声明；分发或二次开发对外提供时须注明来源仓库；商用需另行授权。引入外部代码、模板或素材前核对其复用条件与归属要求；引用链接本身不授予复制或分发权。方法参考保留可访问出处，不能暗示第三方项目对本仓库提供了兼容或质量认证。
 

@@ -19,6 +19,8 @@ import stat
 import string
 import sys
 import uuid
+import zipfile
+import zlib
 from urllib.parse import unquote, urlsplit
 
 NAME = "research-to-report-and-briefing"
@@ -28,11 +30,13 @@ IGNORED = {"__pycache__", ".git", ".DS_Store"}
 MAX_JSON_DEPTH = 128
 REQUIRED_RESOURCES = (
     "scripts/project_memory.py", "scripts/audit_content.py", "scripts/inspect_pptx.py",
+    "scripts/review_pptx.py", "scripts/pptx_typography.py", "scripts/review_text.py",
+    "scripts/word_pagination.py",
     "assets/project.schema.json", "assets/memory-templates.json",
     "assets/content-ledger.schema.json", "assets/deck-plan.schema.json",
     "assets/acceptance-receipt.example.json", "assets/preference-profile.example.json",
     "assets/visual-profile.example.json", "assets/dense-technical.profile.example.json",
-    "assets/timing-plan.example.json",
+    "assets/timing-plan.example.json", "assets/word-report-base.docx",
 )
 
 
@@ -277,6 +281,21 @@ def entry_field(front, key):
     return value
 
 
+def check_word_base(path):
+    """Check this package's reusable DOCX, without launching Word or parsing user files."""
+    required = {'[Content_Types].xml', '_rels/.rels', 'word/_rels/document.xml.rels',
+                'word/document.xml', 'word/styles.xml', 'word/numbering.xml', 'word/settings.xml'}
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            if len(set(names)) != len(names) or not required.issubset(names):
+                raise ValueError('Duplicate or missing DOCX parts.')
+            if any(not archive.getinfo(part).file_size for part in required) or archive.testzip():
+                raise ValueError('Empty or damaged DOCX parts.')
+    except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile, zlib.error) as error:
+        raise ValueError('Invalid Word base ' + path.name + ': ' + str(error)) from error
+
+
 def package_check():
     problems = []
     manifest = None
@@ -301,6 +320,8 @@ def package_check():
                     validate_json_input(value)
                 except (ValueError, RecursionError) as error:
                     raise ValueError("Invalid JSON in " + relative + ": " + str(error)) from error
+            elif relative == "assets/word-report-base.docx":
+                check_word_base(path)
             elif path.suffix == ".py":
                 compile(path.read_bytes(), str(path), "exec")
     except (OSError, ValueError, SyntaxError, UnicodeError, RecursionError) as error:
@@ -370,7 +391,7 @@ def check(args):
             "network_and_search": "not_verified; supplied by the host and its configured tools",
             "ppt_generation": "not_verified; use a separately available PPT engine such as ppt-master",
             "pptx_rendering": "not_verified; a PATH candidate does not prove successful rendering",
-            "fonts": "not_verified; confirm Microsoft YaHei for PPT, SimSun and Times New Roman for reports, or document actual substitutes"},
+            "fonts": "not_verified; confirm Microsoft YaHei for PPT, SimSun, SimHei and Times New Roman for Word reports, or document actual substitutes"},
         "limitations": ["This checks this package, not the complete Agent Skills specification.",
                         "No host, engine, renderer, Office process, or downloaded script was launched."]
     }, (0 if not problems else 1)

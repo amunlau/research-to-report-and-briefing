@@ -405,10 +405,10 @@ def owns_output(path, identity):
             (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino))
 
 
-def write_inventory(path, payload):
-    """Create exclusively; clean up a failed write only while we own the path."""
+def write_exclusive(path, payload):
+    """Write text or binary output once and return the new file identity."""
     # Exclusive creation is outside cleanup: a collision is never our file.
-    stream = path.open("x", encoding="utf-8")
+    stream = path.open("xb") if isinstance(payload, bytes) else path.open("x", encoding="utf-8")
     identity = None
     try:
         try:
@@ -435,6 +435,12 @@ def write_inventory(path, payload):
         except OSError:
             pass  # Preserve the write/flush/close error if cleanup also fails.
         raise
+    return identity
+
+
+def write_inventory(path, payload):
+    """Preserve the original inventory writer interface."""
+    write_exclusive(path, payload)
 
 
 def main():

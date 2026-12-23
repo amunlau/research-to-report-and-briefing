@@ -8,7 +8,7 @@
 .gitattributes text eol=lf
 .editorconfig text eol=lf
 
-# Preserve binary assets if public examples are added later.
+# Preserve the Word base and other binary assets byte for byte.
 *.png binary
 *.jpg binary
 *.jpeg binary

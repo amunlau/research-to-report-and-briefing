@@ -11,6 +11,7 @@ from pathlib import Path
 
 MAX_JSON_DEPTH = 128
 LIMITS = [
+    "仅 --check-route 核对显式主讲路线、声明的前提及页块顺序，不能判断解释充分性或听众理解。",
     "仅实现随包Schema使用的结构子集，不是完整JSON Schema验证器。",
     "不核实原文是否支持结论，不执行计算表达式，不检查事实真实性。",
     "可见限定语仅作字符串覆盖检查，不证明语义充分或实际成品可见。",
@@ -380,6 +381,60 @@ class Audit:
             path = self.path(asset["local_path"], loc + ".local_path", used)
             self.asset_fingerprint(path, asset.get("sha256"), loc + ".sha256", used)
 
+    def check_route(self, deck):
+        """Opt-in check of explicit prerequisites, never of inferred meaning."""
+        base = "deck.extensions.narrative_records"
+        record = deck.get("extensions", {}).get("narrative_records")
+        pages = {p["id"]: p for p in deck["pages"]}
+        if not isinstance(record, dict) or not isinstance(record.get("pages"), dict):
+            self.add("route_record", base, "需提供按页 ID 索引的 pages", True)
+            return None
+        route = record.get("route_page_ids", list(pages))
+        selected = {pid for pid in route if isinstance(pid, str)} if isinstance(route, list) else set()
+        if not selected or route != [pid for pid in pages if pid in selected]:
+            self.add("route_order", base, "路线须为实际页序的非空有序子序列，不能重复或引用缺页", True)
+            return None
+        order = {pid: i for i, pid in enumerate(route)}
+        paths = {pid: {bid: i for i, bid in enumerate(pages[pid]["reading_path"])} for pid in route}
+        result = {"route_page_ids": route, "references": 0, "audience_basis": 0}
+        for pid in record["pages"]:
+            if pid not in pages:
+                self.add("route_record", base + ".pages." + pid, "记录对应的页已不存在", True)
+        for pid in route:
+            loc = base + ".pages." + pid
+            if not paths[pid]:
+                self.add("route_empty_path", loc, "上场页需要非空的 reading_path 才能核对讲述顺序", True)
+            page = record["pages"].get(pid)
+            if not isinstance(page, dict) or not isinstance(page.get("prerequisites"), list):
+                self.add("route_record", loc, "缺前提记录，无外部前提可显式用空数组", True)
+                continue
+            for i, item in enumerate(page["prerequisites"]):
+                where = loc + ".prerequisites[%d]" % i
+                if (not isinstance(item, dict) or not isinstance(item.get("need"), str)
+                        or not item["need"].strip() or not isinstance(item.get("established_at"), dict)):
+                    self.add("route_record", where, "说明所需认识 need 和建立位置 established_at", True)
+                    continue
+                target, source = item.get("used_at"), item["established_at"]
+                if not isinstance(target, str) or target not in paths[pid]:
+                    self.add("route_block", where, "使用块未列入本页 reading_path", True)
+                    continue
+                if set(source) == {"basis"} and isinstance(source["basis"], str) and source["basis"].strip():
+                    result["audience_basis"] += 1
+                    continue
+                sp, sb = source.get("page_id"), source.get("block_id")
+                if not isinstance(sp, str) or not isinstance(sb, str) or "basis" in source:
+                    self.add("route_record", where, "指定已有基础 basis 或真实 page_id 和 block_id", True)
+                elif sp not in order:
+                    self.add("route_skipped_source", where, "建立页未在本次路线展示或不存在: " + sp, True)
+                elif sb not in paths[sp]:
+                    self.add("route_block", where, "建立块未列入读序: " + sp + "/" + sb, True)
+                elif (order[sp], paths[sp][sb]) >= (order[pid], paths[pid][target]):
+                    self.add("route_not_prior", where, "前提须早于使用位置: %s/%s → %s/%s" %
+                             (sp, sb, pid, target), True)
+                else:
+                    result["references"] += 1
+        return result
+
     def pages(self, deck):
         pages = self.index(deck["pages"], "deck.pages")
         for pid, page in pages.items():
@@ -536,7 +591,11 @@ def main():
         parser.add_argument("--deck")
         parser.add_argument("--stage", choices=("draft", "final"), default="draft")
         parser.add_argument("--check-files", action="store_true")
+        parser.add_argument("--check-route", action="store_true",
+                            help="Validate explicit narrative_records for this deck route only.")
         args = parser.parse_args()
+        if args.check_route and not args.deck:
+            raise InputError("--check-route 需要 --deck")
         root = Path(args.root).resolve()
         if not root.is_dir():
             raise InputError("root不是可读项目目录")
@@ -556,9 +615,12 @@ def main():
                 audit.add("structure", location, message, True)
         if not audit.errors:
             audit.run(ledger, deck, ledger_path)
+        route = audit.check_route(deck) if args.check_route and not audit.errors else None
         result = {"status": "errors" if audit.errors else "no_structural_errors", "stage": args.stage,
                   "errors": audit.errors, "warnings": audit.warnings,
                   "limits": LIMITS, "sourcehash": hashes}
+        if route is not None:
+            result["route_check"] = route
         code = 1 if audit.errors else 0
     except (InputError, OSError, ValueError, RecursionError, RuntimeError,
             KeyError, TypeError, AttributeError, re.error) as exc:

@@ -10,6 +10,6 @@
 
 ## 怎样确认改动有效
 
-- 修改决策规则时，用有代表性的请求验证实际答案，先做任务再看预期。选用[任务边界](tests/skill-routing/inputs.json)、[中文写作](tests/writing-coherence/README.md)、[页稿配合](tests/speaker-notes/README.md)或[技术表达](tests/ppt-language-clarity/README.md)中相关案例，同时检查应保持不变的行为。
+- 修改决策规则时，用有代表性的请求验证实际答案，先做任务再看预期。选用[任务边界](tests/skill-routing/inputs.json)、[中文写作](tests/writing-coherence/README.md)、[页稿配合](tests/speaker-notes/README.md)、[技术表达](tests/ppt-language-clarity/README.md)或[听众走读](tests/audience-walkthrough/inputs.json)中相关案例，同时检查应保持不变的行为。
 - 在本目录用 Python 3.9+ 运行 `python -B scripts/setup_skill.py check`。脚本只用标准库。改助手时先复现问题，再用隔离夹具跑受影响的测试。跨助手或交付前运行 `python -B -m unittest discover -s tests -p "test_*.py"`。
 - 核对 `git diff --check` 和 `git status --short`，包括新文件。按[验证范围](docs/validation.md)分别说明实际检查的内容。脚本通过只能证明覆盖的行为，真实渲染、试讲或宿主加载另需相应证据。

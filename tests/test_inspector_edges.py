@@ -166,7 +166,7 @@ class OutputFailureEdges(unittest.TestCase):
         def opening(target, *args, **kwargs):
             stream = actual_open(target, *args, **kwargs)
             mode = args[0] if args else kwargs.get('mode', 'r')
-            if mode == 'x' and target == self.output:
+            if mode in ('x', 'xb') and target == self.output:
                 opened.append(target)
                 return Stream(stream)
             return stream
@@ -212,6 +212,18 @@ class OutputFailureEdges(unittest.TestCase):
         self.assertIn('original write failure', error)
         self.assertEqual(self.output.read_bytes(), b'other writer data')
         self.assertEqual(set(self.root.iterdir()), {self.pptx, self.output})
+
+    def test_binary_copy_handles_close_failure_and_concurrent_replacement(self):
+        self.output = self.root / 'copy.pptx'
+        for phase in ('close', 'write'):
+            interceptor, opened = self.intercept(phase, replace_output=phase == 'write')
+            with interceptor, self.assertRaisesRegex(OSError, 'original ' + phase + ' failure'):
+                inspector.write_exclusive(self.output, self.pptx.read_bytes())
+            self.assertTrue(opened)
+            if phase == 'close':
+                self.assertFalse(self.output.exists())
+            else:
+                self.assertEqual(self.output.read_bytes(), b'other writer data')
 
     def test_output_does_not_require_hard_links(self):
         with patch.object(os, 'link', side_effect=OSError('hard links unsupported')) as link:

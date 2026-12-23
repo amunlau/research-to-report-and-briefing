@@ -36,11 +36,25 @@ class SetupInputEdges(unittest.TestCase):
         for relative in setup.REQUIRED_RESOURCES:
             path = self.source / relative
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text('{}' if path.suffix == '.json' else '# fixture\n', encoding='utf-8')
+            if path.suffix == '.docx':
+                path.write_bytes((SCRIPT.parents[1] / relative).read_bytes())
+            else:
+                path.write_text('{}' if path.suffix == '.json' else '# fixture\n', encoding='utf-8')
         self.target = self.root / 'absent-skills'
         source_patch = patch.object(setup, 'SOURCE', self.source)
         source_patch.start()
         self.addCleanup(source_patch.stop)
+
+    def test_damaged_word_template_is_not_installable(self):
+        from zipfile import ZipFile
+        path = self.source / 'assets/word-report-base.docx'
+        path.write_bytes(b'not a document')
+        self.assertEqual(self.check_cli()[0], 1)
+        with ZipFile(path, 'w') as archive:
+            archive.writestr('word/document.xml', '<document/>')
+        code, result = self.check_cli()
+        self.assertEqual(code, 1)
+        self.assertIn('word-report-base.docx', str(result['package_problems']))
 
     def put_json(self, raw):
         (self.source / 'edge.json').write_text(raw, encoding='utf-8')

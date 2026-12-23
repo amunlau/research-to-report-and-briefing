@@ -1,4 +1,4 @@
 interface:
   display_name: "深度调研与专业汇报"
-  short_description: "开展技术、产品与产业调研，撰写报告，制作可编辑 PPT 和逐页口语讲稿"
-  default_prompt: "使用 $research-to-report-and-briefing，围绕本次问题开展调研或核对已有材料，按我的要求撰写、审阅或修订报告、PPT 或逐页讲稿。"
+  short_description: "开展技术、产品与产业调研，撰写研究报告，制作可编辑PPT和逐页口语讲稿"
+  default_prompt: "使用 $research-to-report-and-briefing，围绕本次问题开展调研或核对已有材料，按我的要求撰写、审阅或修订报告、PPT或逐页讲稿。"

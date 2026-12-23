@@ -1,12 +1,12 @@
 {
-  "profile_version": "4.0.0",
+  "profile_version": "4.1.0",
   "profile_id": "technical-briefing-16x9-example",
-  "purpose": "可复制到项目内的紧凑技术报告风示例，兼顾技术讲解与回查；市场/工作汇报按任务选择，数值由项目覆盖并经实际页面校准。",
+  "purpose": "紧凑技术汇报的可选布局，沿用全稿默认字号和配色。",
   "selection": {
     "enabled_by_default": false,
     "requires_reference_file": false,
     "project_override_allowed": true,
-    "note": "仅用于PPT，调研报告按references/report-formatting.md单独设置。默认中文字体为微软雅黑，采用浅底深正文的蓝色系基础，允许协调的辅助色；用户、品牌和模板要求可覆盖。该示例的几何与字号不自动启用，选择后按听众、播放环境和内容调整。自然语言规则需由作者传递给制作端并落实；本文件不提供自动排版或自动验收。"
+    "note": "选择本例才复制布局，不选示例也遵守入口的固定字号与混排规则。用户、模板和已确认的项目要求优先。制作端按实际单位落实并检查渲染。Word报告另按references/report-formatting.md。"
   },
   "canvas": {
     "aspect_ratio": "16:9",
@@ -21,34 +21,39 @@
     "latin_font_candidates": ["Microsoft YaHei", "Arial", "Liberation Sans"],
     "equation_font_candidates": ["Cambria Math", "STIX Two Math"],
     "font_resolution": "常规中英文标题与正文默认微软雅黑（Microsoft YaHei）；用户、品牌或模板要求可覆盖。缺失时选可用字体并记录；数学、代码分别使用合适字体，原图内字体保留。替代后检查字形、断行、符号和表格。",
-    "title": {"size": 26, "bold": true, "color": "17324D", "max_lines": 2, "line_spacing_multiple": 1.08},
-    "module_heading": {"size": 19, "bold": true, "color": "17324D"},
-    "section_label": {"size": 13, "bold": true, "color": "36566F"},
-    "body": {"size": 17, "bold": false, "color": "1F2933", "line_spacing_multiple": 1.12},
-    "emphasis": {"size": 17, "bold": true, "color": "146C94"},
-    "hierarchy_rule": "三至四个主要语义层级：页标题、模块标题/关键判断、主体解释、图注/字段/辅助说明。同层级跨页稳定；选择性加粗与功能色辅助扫读，不混用多种常规字体，不要求恰好四个字号或每页出现全部层级。具体数值仅是可选起点，不统一放大现场正文。详见references/technical-explanation-pages.md。",
-    "emphasis_rule": "正文以正常字重为起点；标题、分类标签和确有讲述用途的关键片段可强调，不把每句或每个术语都加粗。不使用装饰性「」/『』，原文引述、代码、专名及明确格式要求按语境保留；关键限制条件不得被视觉弱化。字重或文字改变后重新检查换行。详见技能目录内的references/writing-and-editing.md。",
-    "table_header": {"size": 15, "bold": true},
-    "table_body": {"size": 14},
-    "figure_annotation": {"size": 15},
-    "source_short": {"size": 11, "color": "52616B", "enabled_by_default": false},
-    "footer": {"size": 10, "color": "52616B"},
-    "legibility_rule": "字号为本13.33×7.5英寸紧凑技术报告风的可选校准起点，可用较小正文与较多有效内容；随实际观看条件校准，不以现场标签统一增大文字。主动选择可读的小字号不等于失控缩字；图注、表格数字及条件须在目标尺寸读清，原图内字另作有效选区/放大处理。内容充实和有序可读分别验收，来源另存台账，默认不附入备注。"
+    "display_title": {"size": 40, "bold": true, "color": "162E49", "usage": "封面题名、目录二字、独立章页或结束页题名"},
+    "title": {"size": 20, "bold": true, "color": "162E49", "line_spacing_multiple": 1.0},
+    "key_message": {"size": 16, "bold": true, "color": "162E49"},
+    "module_heading": {"size": 14, "bold": true, "color": "000000"},
+    "section_label": {"size": 14, "bold": true, "color": "162E49"},
+    "body": {"size": 12, "bold": false, "color": "000000", "line_spacing_multiple": 1.08},
+    "emphasis": {"size": 12, "bold": true, "color": "000000", "usage": "正文同字号加粗"},
+    "table_header": {"size": 12, "bold": true},
+    "table_body": {"size": 12, "bold": false, "color": "000000", "line_spacing_multiple": 1.05},
+    "figure_annotation": {"size": 12, "bold": false, "color": "000000", "line_spacing_multiple": 1.03},
+    "dense_detail": {"size": 10, "bold": false, "color": "000000", "usage": "仅用于密图内辅助说明、局部标注或密表。按对应角色行距排版。"},
+    "source_short": {"size": 12, "bold": false, "color": "506579", "enabled_by_default": false},
+    "footer": {"size": 12, "bold": false, "color": "506579"},
+    "hierarchy_rule": "全稿预先固定微软雅黑。独立大标题40pt加粗，常规四级20/16/14/12pt，密集局部才用第五级10pt。同一职责跨页稳定，不要求每页用齐。",
+    "emphasis_rule": "结构性标题、表头和引导词按组统一加粗。普通正文常规字重，关键动作、条件和结果可原字号局部加粗。5%～15%仅供复核正文，不含结构标签，不强求命中。",
+    "mixed_spacing": "中文语境下中文与英文、缩写和型号相接处默认无空格。保留英文内部、正式名称、计量规范、代码、路径、公式和原文所需空格。",
+    "legibility_rule": "按references/technical-explanation-pages.md执行。先重排图文和释放空间，再分步或拆页。显式模板与用户要求优先，核实成品实际字号和显示可读性。"
   },
   "layout": {
+    "open_layout": "先用对齐、邻近、字号和留白呈现关系，验证移除容器后能否找到阅读入口、分辨分组并读出因果。必要时恢复最少的结构提示，保留技术图例与语义色。",
     "technical_explanation_rule": "按references/technical-explanation-pages.md保留完整操作、算例/状态变化、结果及效果原因的可见落点，口语稿入备注。默认紧凑报告风，用主要文字层级和有限强调组织较多图文，图表大小服从有效细节；不统一提高现场正文或锁定大图比例。按实际观看条件核对内容量、逻辑、层次与可读性；自然语言指导需制作端落实，不是引擎协议或自动验收。",
-    "page_margin_left": 0.42,
-    "page_margin_right": 0.42,
-    "title_region": {"x": 0.42, "y": 0.27, "w": 12.49, "h": 0.78},
-    "content_region": {"x": 0.42, "y": 1.16, "w": 12.49, "h": 5.65},
+    "page_margin_left": 0.39,
+    "page_margin_right": 0.39,
+    "title_region": {"x": 0.39, "y": 0.25, "w": 12.553333, "h": 0.5},
+    "content_region": {"x": 0.39, "y": 1.305556, "w": 12.553333, "h": 5.555556},
     "source_region": null,
-    "density_rule": "默认紧凑充实的技术报告风，允许较多完整解释、关联图表和可读的小字号；以三至四个主要文字层级、选择性加粗/功能色、网格对齐与语义分组建立读序。同层级跨页稳定，不要求每页凑齐层级或恰好四个字号。回收过大标题区、空列、装饰和内边距，不统一放大正文，不用重复、编造、失控缩字或背景面积凑密度，不设填充率或字数配额。",
+    "density_rule": "按固定层级、语义分组和逻辑配色组织紧凑技术页面。回收多余标题区、空列和装饰，优先补机制、算例、参数和证据图。先优化列宽与读序，再按需用10pt辅助细节或拆页，不用缩字和配额凑密度。",
     "collision_rule": "标签与连续说明优先同框富文本；独立列按最长实际标签分配宽度，行高取本行最高内容加间隔。页码范围按最长值校准；密集时间轴尝试锚点、分层、引线、事件表或局部时间窗，保留真实时点和全部必要标签。最终PPTX渲染逐页复查，修复后重导出；库存和源预览不证明无碰撞。见references/layout-engineering.md。",
     "solid_container_review": {"review_near_or_above_area_fraction": 0.125, "also_review": ["full_height_container", "full_width_container", "adjacent_shapes_forming_one_large_panel"], "hard_limit": false, "basis": "用户偏好的审阅触发点，不是行业标准；小块也不自动合格。", "review": "浅色和深色容器都核对真实分组、有效内容和视觉分量；普通中性画布、真实数据图形和技术原图区别处理。", "alternatives": "按内容选择章序导读、对齐行、无框分栏、主图旁注、整体与局部、证据图文、小多图、参数矩阵、事件表或真实图片说明；见references/visual-expression.md。", "retention": "确有品牌、分组或讲述作用时保留并记录理由；换浅色、渐变、纹理或拆小矩形不等于解决问题。"},
     "source_space_rule": "source_region为null表示默认不预留来源带；content_region仅是起始矩形，按实际标题、图文和必要页码重新分配可用区域，回收原来源空间但不侵占页码及安全边距。显式启用可见来源时再测量相应区域。",
-    "page_number_region": {"x": 12.10, "y": 6.90, "w": 0.81, "h": 0.32},
-    "column_gutter": 0.24,
-    "block_gap": 0.18,
+    "page_number_region": {"x": 12.143333, "y": 6.944444, "w": 0.8, "h": 0.277778},
+    "column_gutter": 0.22,
+    "block_gap": 0.14,
     "paragraph_gap_pt": 5,
     "textbox_padding_in": 0.05,
     "grid_columns": 12,
@@ -59,39 +64,29 @@
     "text_wrap_rule": "按文字所属区域核对实际框宽、内边距、首行/续行缩进、手动换行和实际字体。处理本块可用空间仍空闲却过早折行的情况，保留有意段落与合理多行；不侵占邻区或靠缩字强凑单行。短尾行和词组拆分结合语义审阅，重新导出后检查实际折行、完整文字及框高。详见技能目录内的references/layout-engineering.md。",
     "deck_variety_rule": "全稿同时检查整页构图、模块结构和重复装饰，按内容关系选择合适变化；尤其审视不同章节是否无论内容都采用浅底卡片加侧边或顶部窄彩条。换色、改粗细或把竖条改横条不算改变组织方式。使用实际PPTX缩略图和连续翻页定位，记录修订或保留的阅读理由；保留连续推导、原图展开和同口径比较的稳定位置与尺度，不设样式数量或重复率门槛。复查完整解释、图文对应、换行及备注读序，方法见references/visual-expression.md。",
     "underfill_response": ["有材料依据地补足本页机制、关键参数、比较条件及原图解读", "移除无任务空列、来源带、过高标题区与过大容器内边距，重分图文空间", "按有效信息放大原图或局部，保持比例、尺度及必要标签", "使用无框对齐行、矩阵或主图旁注组织完整解释，保留合理分组间距", "相邻页同一讲述任务且合并后可读时才合并；不以字数、填充率或装饰面积验收"],
-    "layout_variants": {
-      "mechanism": "解释文字配关键原理图；相邻区域放完整要点、步骤或算例，图文比例按实际内容调整。",
-      "system": "规格表配结构图，将参数对应到真实组件；按输入、处理、状态、输出和接口布置。",
-      "comparison": "比较图或表配条件说明，统一口径和单位，解释差异成立的范围。",
-      "derivation": "输入与对象映射、关键中间量、结果与系统含义形成连续顺序。",
-      "progress_and_decision": "风险或进展矩阵配决策事项，说明状态依据、影响与下一步行动。"
-    }
+    "layout_variants": {"mechanism": "解释文字配关键原理图；相邻区域放完整要点、步骤或算例，图文比例按实际内容调整。", "system": "规格表配结构图，将参数对应到真实组件；按输入、处理、状态、输出和接口布置。", "comparison": "比较图或表配条件说明，统一口径和单位，解释差异成立的范围。", "derivation": "输入与对象映射、关键中间量、结果与系统含义形成连续顺序。", "progress_and_decision": "风险或进展矩阵配决策事项，说明状态依据、影响与下一步行动。"},
+    "page_margin_top": 0.25,
+    "page_margin_bottom": 0.25,
+    "key_message_region": {"x": 0.39, "y": 0.805556, "w": 12.553333, "h": 0.416667},
+    "spacing_rule": "坐标为英寸，带_pt的值为磅。常规页示例。没有概述或页码就回收对应空间。长标题、分栏和独立标题页按实际行高重排。",
+    "heading_gap_pt": 4,
+    "separator_width_pt": 0.8,
+    "connection_width_pt": 1.5
   },
   "palette": {
-    "primary": "17324D",
-    "secondary": "146C94",
-    "accent": "2F75B5",
-    "body_text": "1F2933",
-    "muted_text": "52616B",
-    "panel_fill": "F3F6F8",
-    "panel_border": "D5DEE5",
+    "primary": "162E49",
+    "secondary": "255589",
+    "accent": "176F70",
+    "body_text": "000000",
+    "muted_text": "506579",
+    "panel_fill": "F1F5F9",
+    "panel_border": "CDDAE4",
     "white": "FFFFFF",
     "selection_rule": "主动从辨识清楚、深浅适当的蓝、墨绿、紫、柔和粉红、淡黄、灰中选择，黄褐色可用；默认不主动用橙、橙黄、亮黄，也不以荧光粉紫替代。浅色用作辅助分区，深色承载可读标识，检查实际背景对比；原图有效颜色、明确品牌及真实状态编码按用途保留。",
     "scope_rule": "先选主色、中性色与确有用途的少量辅助色，全稿稳定复用；optional_pairs是备选，不要求全部启用。新增色先核对能否复用，合并无独立含义的近似色，按需辅以标签/线型；不随页、章节或卡片轮换新色，不设机械色数配额。",
-    "optional_pairs": {
-      "forest_green": {"mark": "28584D", "fill": "EAF1ED"},
-      "violet": {"mark": "6D5AA6", "fill": "F3EFFA"},
-      "muted_rose": {"mark": "94566F", "fill": "F6EDF1"},
-      "pale_yellow": {"mark": "71643D", "fill": "F7F2D8"},
-      "ochre": {"mark": "7A643C", "fill": "F4EEDC"},
-      "gray": {"mark": "59636F", "fill": "F0F2F4"}
-    },
-    "semantic_use": {
-      "primary": "章节、核心对象和标题",
-      "secondary": "当前讲述路径或稳定对象类型",
-      "accent": "新增操作、关键差值或关注量；蓝色建立重点，避免整页同时强调",
-      "meaning": "PPT浅底深正文、蓝色基础；同级并列或类似文本框默认同底、同标题色、相当明度饱和度与视觉分量。optional_pairs仅为有明确分类或状态用途时可选的组合，不按对象轮换颜色。单项深底反白、强烈异色或更重边框须有内容支持的强调理由，普通流程末项不自动突出。类别、状态、量值含义配标签且跨页一致；专业原图保留有效原色，核对实际文字背景。"
-    }
+    "optional_pairs": {"forest_green": {"mark": "28584D", "fill": "EAF1ED"}, "violet": {"mark": "684E84", "fill": "F3EFFA"}, "muted_rose": {"mark": "94566F", "fill": "F6EDF1"}, "pale_yellow": {"mark": "71643D", "fill": "F7F2D8"}, "ochre": {"mark": "7A643C", "fill": "F4EEDC"}, "gray": {"mark": "59636F", "fill": "F0F2F4"}},
+    "semantic_use": {"primary": "页标题和关键判断", "secondary": "第一逻辑组，例为请求下发", "accent": "第二逻辑组，例为数据返回", "meaning": "PPT浅底深正文、蓝色基础；同级并列或类似文本框默认同底、同标题色、相当明度饱和度与视觉分量。optional_pairs仅为有明确分类或状态用途时可选的组合，不按对象轮换颜色。单项深底反白、强烈异色或更重边框须有内容支持的强调理由，普通流程末项不自动突出。类别、状态、量值含义配标签且跨页一致；专业原图保留有效原色，核对实际文字背景。", "risk": "局限或风险，先用文字说明，必要时局部深红"},
+    "risk": "A6333A"
   },
   "figures": {
     "original_label_preserved": true,
@@ -103,14 +98,17 @@
     "caption_rule": "说明当前对象与读取入口；页面以完整要点、解释文字或分类项目符号回应图表，讲稿和详解按用途补充。"
   },
   "tables": {
-    "header_fill": "17324D",
+    "header_fill": "162E49",
     "header_text": "FFFFFF",
-    "alternate_row_fill": "F3F6F8",
-    "border_color": "D5DEE5",
-    "border_width_pt": 0.5,
+    "alternate_row_fill": "F1F5F9",
+    "border_color": "CDDAE4",
+    "border_width_pt": 0.8,
     "numeric_alignment": "right",
     "text_alignment": "left",
-    "row_rule": "保留有意义字段和单位，必要时按逻辑组拆表，避免统一缩小全表。"
+    "row_rule": "保留有意义字段和单位，必要时按逻辑组拆表，避免统一缩小全表。",
+    "secondary_header_fill": "F1F5F9",
+    "secondary_header_text": "000000",
+    "horizontal_padding_pt": 5
   },
   "sources": {
     "on_slide": false,
@@ -124,9 +122,10 @@
     "exceptions": "明确要求页内引用或实际素材使用条件要求署名时局部处理；原图必要标签与证据不擦除。见references/visual-expression.md。"
   },
   "screen_validation": {
+    "audience_walkthrough": "按实际路线逐页检查第一眼、口播落点和听后复述。定位第一处误读，修订后按原问题与变化条件再查。见 references/audience-walkthrough.md。",
     "render_actual_final_file": true,
     "views": ["整页按预期显示比例", "关键标签与图轴局部", "全稿缩略图总览与相关页面连续阅读"],
-    "checks": ["本页作用与阅读入口明确", "概要、问题或观点标题服务全场主旨", "主体尺度和重心协调，无闲置栏或无作用的大块空白", "模块层级与内边距清楚，文本框有效宽度和实际折行合理，续行对齐且框高足够", "有效图形及关键标签大小合适，图文和公式解释有对应", "中文和公式正常", "标签、单位及数字可读", "无裁切遮挡", "颜色与标号语义一致", "全稿构图、模块组织与装饰重复已审阅，记录无用途彩条的修订或有用复用依据", "全稿同类页协调，备注指图顺序与调整后的页面一致", "同级并列或普通流程无依据的深底反白、强烈异色或末项突出已修正", "实际PPTX无文字互压：标签与说明、长页码范围、时间轴与图注逐项复查", "默认无页内书目或闲置来源带；来源按页块回查台账，备注只含专业口语演讲正文，明确要求才附来源", "整高/通栏及接近或超过1/8页面的纯色容器已复核用途与替代，不按比例自动判定", "稀疏页已核对有据内容增量和空间回收；条件、技术图与标签仍完整可读", "配色总量精简并跨页复用，无默认鲜橙/橙黄/亮黄装饰；深浅变化可辨且文字对比清楚", "技术主图已从文献页提取，无关正文不占配图空间；共享图例与必要条件完整，关键标签在实际显示尺寸可读", "普通编号未独占无信息收益的整行；编号与标题起排/续行对齐，空槽与模块高度已回收，两位数及多行标题无碰撞；必要章号和关键指标未被机械压缩", "同组全部条目已对照内容清单逐项核验，尤其末项和跨行/跨列项目；编号、字体层级、标题、必要解释与导航信息对等，无缺说明的简略尾项或页底附注；真实主次区别有明确依据。", "紧凑技术报告风已分别核对内容充实、逻辑读序和视觉层次：主要字号职责稳定，字重/功能色选择性使用，较小正文仍读得清；没有大标题、大图空框或过大间距挤掉解释，也无整段加粗、频繁换色或密而无序。"],
+    "checks": ["本页作用与阅读入口明确", "概要、问题或观点标题服务全场主旨", "主体尺度和重心协调，无闲置栏或无作用的大块空白", "模块层级与内边距清楚，文本框有效宽度和实际折行合理，续行对齐且框高足够", "有效图形及关键标签大小合适，图文和公式解释有对应", "中文和公式正常", "标签、单位及数字可读", "无裁切遮挡", "颜色与标号语义一致", "全稿构图、模块组织与装饰重复已审阅，记录无用途彩条的修订或有用复用依据", "全稿同类页协调，备注指图顺序与调整后的页面一致", "同级并列或普通流程无依据的深底反白、强烈异色或末项突出已修正", "实际PPTX无文字互压：标签与说明、长页码范围、时间轴与图注逐项复查", "默认无页内书目或闲置来源带；来源按页块回查台账，备注只含专业口语演讲正文，明确要求才附来源", "整高/通栏及接近或超过1/8页面的纯色容器已复核用途与替代，不按比例自动判定", "稀疏页已核对有据内容增量和空间回收；条件、技术图与标签仍完整可读", "配色总量精简并跨页复用，无默认鲜橙/橙黄/亮黄装饰；深浅变化可辨且文字对比清楚", "技术主图已从文献页提取，无关正文不占配图空间；共享图例与必要条件完整，关键标签在实际显示尺寸可读", "普通编号未独占无信息收益的整行；编号与标题起排/续行对齐，空槽与模块高度已回收，两位数及多行标题无碰撞；必要章号和关键指标未被机械压缩", "同组全部条目已对照内容清单逐项核验，尤其末项和跨行/跨列项目；编号、字体层级、标题、必要解释与导航信息对等，无缺说明的简略尾项或页底附注；真实主次区别有明确依据。", "紧凑技术报告风已分别核对内容充实、逻辑读序和视觉层次：主要字号职责稳定，字重/功能色选择性使用，较小正文仍读得清；没有大标题、大图空框或过大间距挤掉解释，也无整段加粗、频繁换色或密而无序。", "按职责核对固定字号、局部10pt、实际字重、逻辑色、自动缩字与中英文空格。"],
     "text_and_color_review": "检查同组视觉分量与强调依据，默认无橙/橙黄/亮黄的装饰性使用；全稿采用少量稳定配色，合并无用途近似色，不把全部候选色用遍。深浅与色相区分清楚，标签/线型辅助辨认，淡色不造成文字低对比；原图有效编码保留。复查模块选择、无用途彩条、有效文字区、换行及条件可读性，不以换色次数代替组织变化。",
     "record": "记录渲染文件版本、查看环境及问题修订结果。"
   }
