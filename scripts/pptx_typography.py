@@ -5,6 +5,7 @@ from unicodedata import east_asian_width
 
 from inspect_pptx import child, geometry, local
 from review_text import gaps
+from chinese_text import ChineseReview, direct_question
 
 SCALE = (40, 20, 16, 14, 12, 10)
 MAX_HINTS = 500
@@ -16,6 +17,23 @@ def nested(node, *tags):
             return None
         node = child(node, tag)
     return node
+
+
+def title_candidate(obj, cell, spans, first):
+    """Classify a visible question for review. Never skip it based on style or position."""
+    if cell:
+        return cell['row'] == 1 or cell['column'] == 1
+    placeholder = nested(obj, 'nvSpPr', 'nvPr', 'ph')
+    if placeholder is not None and placeholder.get('type') in ('title', 'ctrTitle', 'subTitle'):
+        return True
+    meta = nested(obj, 'nvSpPr', 'cNvPr')
+    name = meta.get('name','') if meta is not None else ''
+    if first and re.search(r'标题|题名|页面主题|目录项|图题|表题|title|heading', name, re.I):
+        return True
+    if placeholder is not None and placeholder.get('type') == 'body':
+        return False
+    return any((pt or 0) >= 20 or (bold and (pt or 0) >= 14)
+               for text, pt, bold, _ in spans if text.strip())
 
 
 def measure_body(body):
@@ -108,6 +126,7 @@ def capacity(obj, body, measures):
 class Typography:
     def __init__(self, findings):
         self.findings = findings
+        self.chinese = ChineseReview()
         self.count = 0
         self.sizes = Counter()
         self.colors = Counter()
@@ -121,6 +140,7 @@ class Typography:
             self.findings.append(dict(code=code, detail=message, **loc))
 
     def spacing(self, text, **loc):
+        self.chinese.scan(text, **loc)
         for offset in gaps(text):
             self.hint('mixed_spacing','检查中英文边界空格，保留英文内部、公式和受保护原文。',
                       position=offset, **loc)
@@ -143,6 +163,12 @@ class Typography:
                 text = ''.join(t[0] for t in spans)
                 addr = dict(paragraph=i, **loc)
                 self.spacing(text, **addr)
+                pos = direct_question(text)
+                if pos is not None:
+                    heading = title_candidate(obj, cell, spans, i == measures[0][0])
+                    self.hint('question_title' if heading else 'question_text',
+                              '疑似直接提问。核对标题层级和正文，改为主题、依据或有据判断。口头提问可放在备注中。',
+                              position=pos, **addr)
                 sizes, colors = Counter(), Counter()
                 bold = count = 0
                 for value, pt, weight, rgb in spans:

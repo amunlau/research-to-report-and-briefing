@@ -101,7 +101,8 @@ class WordReportBase(unittest.TestCase):
             num_def = numbering.find(f"{W}num[@{W}numId='{num}']/{W}abstractNumId").get(W + "val")
             level = numbering.find(f"{W}abstractNum[@{W}abstractNumId='{num_def}']/{W}lvl[@{W}ilvl='{i}']")
             self.check_attrs(level, "pStyle", val=key)
-            self.assertEqual(level.find(W + "lvlText").get(W + "val").strip(), label)
+            self.assertEqual(level.find(W + "lvlText").get(W + "val"), label)
+            self.check_attrs(level, "suff", val="space")
 
     def test_captions_and_table(self):
         self.assertEqual(self.fmt["caption_language"], "body_primary_language")

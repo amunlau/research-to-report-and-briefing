@@ -1,4 +1,4 @@
 interface:
   display_name: "深度调研与专业汇报"
   short_description: "开展技术、产品与产业调研，撰写研究报告，制作可编辑PPT和逐页口语讲稿"
-  default_prompt: "使用 $research-to-report-and-briefing，围绕本次问题开展调研或核对已有材料，按我的要求撰写、审阅或修订报告、PPT或逐页讲稿。"
+  default_prompt: "使用 $research-to-report-and-briefing，围绕本次问题开展调研或核对已有材料，按我的要求撰写、审阅或修订报告、PPT或逐页讲稿。默认采用本领域自然的中文，核对术语、数字、标题与下文及前后衔接。报告和PPT各级标题及正式正文默认不用问句，直述主题或有据观点。PPT演讲稿可自然设问。报告标题分隔只用半角空格或Tab，严禁方框占位。"

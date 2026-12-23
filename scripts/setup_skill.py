@@ -22,6 +22,7 @@ import uuid
 import zipfile
 import zlib
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree as ET
 
 NAME = "research-to-report-and-briefing"
 SOURCE = Path(__file__).resolve().parent.parent
@@ -31,7 +32,8 @@ MAX_JSON_DEPTH = 128
 REQUIRED_RESOURCES = (
     "scripts/project_memory.py", "scripts/audit_content.py", "scripts/inspect_pptx.py",
     "scripts/review_pptx.py", "scripts/pptx_typography.py", "scripts/review_text.py",
-    "scripts/word_pagination.py",
+    "scripts/word_pagination.py", "scripts/chinese_text.py",
+    "references/chinese-technical-writing.md",
     "assets/project.schema.json", "assets/memory-templates.json",
     "assets/content-ledger.schema.json", "assets/deck-plan.schema.json",
     "assets/acceptance-receipt.example.json", "assets/preference-profile.example.json",
@@ -281,6 +283,46 @@ def entry_field(front, key):
     return value
 
 
+def check_heading_numbering(styles, numbering):
+    """Check only the four heading styles and the list levels they use."""
+    ns = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+
+    def by_id(parent, name, attr):
+        result = {}
+        for node in parent.findall(ns + name):
+            key = node.get(ns + attr)
+            if key is None or key in result:
+                raise ValueError('Missing or ambiguous Word numbering ID: ' + name)
+            result[key] = node
+        return result
+
+    def value(node, tag):
+        item = node.find(ns + tag) if node is not None else None
+        return item.get(ns + 'val', '') if item is not None else ''
+
+    lists = by_id(numbering, 'num', 'numId')
+    definitions = by_id(numbering, 'abstractNum', 'abstractNumId')
+    for i in range(4):
+        path = f"{ns}style[@{ns}styleId='Heading{i+1}']/{ns}pPr/{ns}numPr"
+        props = styles.find(path)
+        key = value(props, 'numId')
+        num = lists.get(key)
+        group = definitions.get(value(num, 'abstractNumId'))
+        if not re.fullmatch('[1-9][0-9]*', key) or value(props, 'ilvl') != str(i) or group is None:
+            raise ValueError(f'Broken Word numbering reference for Heading{i+1}.')
+        # A full override takes precedence. A start-only override keeps the label.
+        index = f"[@{ns}ilvl='{i}']"
+        level = num.find(f'{ns}lvlOverride{index}/{ns}lvl')
+        if level is None:
+            level = group.find(ns + 'lvl' + index)
+        if level is None or level.get(ns+'ilvl') != str(i):
+            raise ValueError(f'Missing Word numbering level for Heading{i+1}.')
+        label = value(level, 'lvlText')
+        if (not label or re.search(r'[\s\u200b\u25a1\ufeff\ufffd]', label)
+                or value(level, 'suff') not in ('space', 'tab')):
+            raise ValueError(f'Invalid Word numbering separator for Heading{i+1}.')
+
+
 def check_word_base(path):
     """Check this package's reusable DOCX, without launching Word or parsing user files."""
     required = {'[Content_Types].xml', '_rels/.rels', 'word/_rels/document.xml.rels',
@@ -292,7 +334,9 @@ def check_word_base(path):
                 raise ValueError('Duplicate or missing DOCX parts.')
             if any(not archive.getinfo(part).file_size for part in required) or archive.testzip():
                 raise ValueError('Empty or damaged DOCX parts.')
-    except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile, zlib.error) as error:
+            check_heading_numbering(ET.fromstring(archive.read('word/styles.xml')),
+                                    ET.fromstring(archive.read('word/numbering.xml')))
+    except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile, zlib.error, ET.ParseError, LookupError) as error:
         raise ValueError('Invalid Word base ' + path.name + ': ' + str(error)) from error
 
 

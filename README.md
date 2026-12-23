@@ -2,7 +2,7 @@
 
 面向技术、产品与产业研究的Agent Skill，贯通独立调研、研究报告、汇报PPT、逐页演讲稿和作者技术解析，适用于Codex、Claude Code等支持Agent Skills的宿主。
 
-当前版本：**v4.1.0**。同一版本的开发修订按[变更记录](CHANGELOG.md)和实际提交区分。
+当前版本：**v4.2.0**。本工作区以标签`v4.2.0`（`ef3047f`）为基线，修正包内沿用的旧版本号并补充中文科技写作规则。同一版本的修订按[变更记录](CHANGELOG.md)和实际提交区分。
 
 技术PPT默认采用紧凑充实的报告风，以固定字号、选择性强调和清楚分组组织较多有效内容；关键机制的完整运行、代表算例与因果进入页面，完整口语稿写入备注，实际PPTX逐页复查。版本差异见[CHANGELOG](CHANGELOG.md)，方法与来源见[技术页面](references/technical-explanation-pages.md)，已有项目的兼容方式见[版本与项目升级](references/release-history.md)。
 
@@ -10,7 +10,7 @@
 
 在段落组织、指代、句间关系及按权限修订的[中文写作能力](tests/writing-coherence/README.md)基础上，本技能强调专业口语备注、页面与讲稿共同设计，以及[PPT用语、对象与理解对应](references/ppt-language-clarity.md)。默认讲稿不附来源，完整记录和页块关联继续保全；共用技术限定按[集中简述](references/writing-and-editing.md#ppt技术限定的集中与简述)减少重复。行为复测入口见[备注回归](tests/speaker-notes/README.md)与[表达回归](tests/ppt-language-clarity/README.md)。
 
-## 能完成什么
+## 适用任务与默认要求
 
 PPT制作遵守[页面与备注共同叙事](references/slide-notes-alignment.md)：专业口语须流畅、有当前图文落点，不能长时间游离；讲稿暴露缺口时，在授权范围内反向补图文、调布局或逻辑。逐页讲清楚是硬要求，全场时长通常是软目标，不按默认单页秒数压缩必要解释。新规则及外部方法的采用边界见该参考，时长处理见[时间预算](references/presentation-pacing.md)。
 
@@ -28,7 +28,7 @@ PPT制作遵守[页面与备注共同叙事](references/slide-notes-alignment.md
 
 ### 调研、成稿与持续修订
 
-以研究问题组织来源、事实与论证，定稿时回收哪些问题已回答、有限回答或仍未解决；摘要保留影响结论的条件。仅交付报告时，不要求PPT页面计划、演讲备注或时间账。转换为最终文件后，核对章节、数字、图表、引用及限制条件是否保留。
+以研究问题组织来源、事实与论证，定稿时区分已有充分依据的结论、仅有部分证据的判断和尚未解决的问题。摘要保留影响结论的条件。仅交付报告时，不要求PPT页面计划、演讲备注或时间账。转换为最终文件后，逐项核对章节、数字、图表、引用和必要限定，查找遗漏。
 
 使用访谈、录屏或试讲材料时，分别核对[声音、画面、字幕和转写](references/material-intake.md#录音录屏与转写稿)，按版本和时段保留证据。仅凭文字可以检查讲稿是否顺口，实际语速和翻页配合需用相应的录音或录像核实。
 
@@ -40,7 +40,10 @@ PPT制作遵守[页面与备注共同叙事](references/slide-notes-alignment.md
 
 - 新制与改稿都按[听众走读](references/audience-walkthrough.md)验证主线。限制在听众当时可获得的页面和口播，逐页复述、找出首次理解困难并回查。按[去模板化与成品审查](references/ppt-review-and-repair.md)检查构图、配色、重叠和重复备注。旧稿只在授权范围内修订，定向修复另存副本。
 - 全稿按听众认识顺序组织：先建立对象与全貌，再分块深入，最后综合判断；复杂机制先追踪完整操作，再拆局部实现并接回系统。检查全场、章节与相邻页、单页的理解前提和读序，重排同步导航、首次解释、备注及时间账。专家专题可直接深入，不固定章数，标题不强制结论化，详见[讲述路径](references/briefing-and-teaching.md#从研究论证转为讲述路径)。
+- 报告、PPT、讲稿和审阅意见默认采用[本领域自然的中文](references/chinese-technical-writing.md)。普通计数写“3456条”。章首先说共同问题，节首、加粗要点和相邻图文直接对应。按读者当前知道的信息引入新概念，技术动词与真实动作相符。
+- 报告和PPT检查均在`chinese_review`单列中文措辞及数字等候选。报告的问句也在此列，PPT的问句按页和对象记录在`findings`。原有混排计数不能代替中文检查。检查结果需要结合原文及领域判断，详见[行为样例](tests/chinese-writing/README.md)。
 - 中文语境下中英文相接处默认无空格，如“基于GPU和CPU”“采用TokenSim V3处理”。保留英文内部、单位、代码和原样引文所需的空格。报告、PPT、备注及审阅共用[混排规则](references/writing-and-editing.md#中文和西文的边界)与[文本检查助手](scripts/review_text.py)。
+- 报告和PPT的[各级标题与正式正文](references/writing-and-editing.md#各级标题与正式行文)默认不用疑问句。章节、目录、页题、模块小标题、图表题名和要点均直述内容或有据判断。尚无实测时写明评估对象或待验证事项。PPT备注及配套演讲稿允许自然提问，单独审查演讲稿时给`review_text.py`加`--role speech`。
 - PPT用微软雅黑，封面题名、“目录”两字和独立扉页题名用40pt加粗。内容页主标题20pt、概述16pt、分区标题14pt、正文12pt，密集区域可用10pt辅助说明。用户或明确模板优先。用[成稿检查](references/ppt-review-and-repair.md#自动定位与有限修复)复核真实字号、字重、颜色、页稿混排与空间利用。
 - 技术内容页默认紧凑充实，允许较多完整解释与可读的小字号；固定层级、选择性加粗及逻辑配色辅助扫读，同级跨页稳定。按逻辑组织机制、算例、参数、比较和条件，回收过大标题、空列及内边距，不统一提高现场正文，也不以失控缩字、重复或编造凑密度，见[紧凑技术报告风](references/technical-explanation-pages.md#紧凑技术报告风与阅读层级)。
 - 常规内容页优先用对齐、字号、邻近与留白建立层级。按关系选用列表、流程、层次或矩阵，需要明确分组时才加标题签、浅底色或边框。保留完整解释，避免装饰挤占证据。
@@ -63,7 +66,8 @@ PPT制作遵守[页面与备注共同叙事](references/slide-notes-alignment.md
 
 - [报告按论证连续排版](references/report-formatting.md#正文连续排版与分页)。短小节可在同页自然接续，复杂技术分析可跨多页。默认不逐节另起、限一页或凑整页。总页数只用于整稿控制，双面章首规则仅用于章级边界。用[文本检查助手](scripts/review_text.py)筛查Word小节分页原因，再看实际文件中的图文与上下页衔接。
 - 报告正文默认正常字重，标题使用实际层级样式，避免装饰性「」/『』与不必要的重复加粗；保留原文引述等合理例外，PPT保留帮助理解和扫读的选择性重点。
-- 新建Word报告默认使用[空白底稿](assets/word-report-base.docx)，采用A4单栏、黑体章节标题、宋体小四正文、Times New Roman西文、黑色文字，正文首行缩进两字符、1.5 倍行距。底稿提供四级编号、题注、三线表和奇偶页样式。按[报告格式](references/report-formatting.md)填写页眉并设置分节。每幅图、每张表默认只写一条与正文主语言一致的题注。可用项目模板或指定格式覆盖，PPT单独排版。
+- 报告严禁使用方框或全角空格占位。编号与题名之间或标题后需要留空时只用半角空格或Tab。`review_text.py`的`report_spacing`单列异常分隔，含Word自动编号定义。详见[编号与目录](references/report-formatting.md#编号与目录)。
+- 新建Word报告默认使用[空白底稿](assets/word-report-base.docx)，采用A4单栏、黑体章节标题、宋体小四正文、Times New Roman西文、黑色文字，正文首行缩进两字符、1.5倍行距。底稿提供四级编号、题注、三线表和奇偶页样式。按[报告格式](references/report-formatting.md)填写页眉并设置分节。每幅图、每张表默认只写一条与正文主语言一致的题注。可用项目模板或指定格式覆盖，PPT单独排版。
 
 没有另行约定时，页数、字数和图片数量没有固定配额。报告核对连续论证和阅读效果，PPT核对单页密度和讲述顺序。
 
@@ -121,7 +125,7 @@ python3 scripts/setup_skill.py install --host codex
 
 使用已确认的其他技能父目录时，改用 `install --skills-dir "实际技能父目录"`，不要同时提供 `--host/--scope/--project`。助手在父目录下创建同名技能目录；检查和安装前，源码目录名称须为 `research-to-report-and-briefing`，与 `SKILL.md` 中的名称一致。
 
-助手检查必需资源、内部文档引用、Word底稿的ZIP完整性及关键部件是否存在，不下载依赖、不修改宿主配置，也不安装PPT引擎。相同内容重复安装不改写；已有目标内容不同时拒绝覆盖。`check` 的环境概况只是候选发现，不能证明宿主已经加载或PPT可以渲染。
+助手检查必需资源、内部文档引用、Word底稿的ZIP完整性、关键部件和四级标题分隔，不下载依赖、不修改宿主配置，也不安装PPT引擎。相同内容重复安装不改写；已有目标内容不同时拒绝覆盖。`check` 的环境概况只是候选发现，不能证明宿主已经加载或PPT可以渲染。
 
 请从干净源码安装。研究项目、虚拟环境、生成成果及凭据放在仓库外；`.gitignore` 只控制Git跟踪，不决定安装助手的复制范围。
 
@@ -131,7 +135,7 @@ python3 scripts/setup_skill.py install --host codex
 
 更新已安装副本时，先将旧目录移到技能搜索范围之外备份，使原目标目录不存在，再安装新源码。即使版本号相同，也按文件内容识别差异；不要把“下载了新源码”当作“宿主已加载新副本”。
 
-继续已有研究项目时，保留原稿、稳定ID、台账与快照。项目配置继续使用`research-briefing/2`，旧`skill_version`记录配置来源，无需批量改号。当前助手新建或显式迁移旧版配置时记录`4.1.0`，正常更新已有`/2`配置保留其原始来源版本。按当前任务补充所需记录，详情见[项目升级说明](references/release-history.md)。
+继续已有研究项目时，保留原稿、稳定ID、台账与快照。项目配置继续使用`research-briefing/2`，旧`skill_version`记录配置来源，无需批量改号。当前助手新建或显式迁移旧版配置时记录`4.2.0`，正常更新已有`/2`配置保留其原始来源版本。按当前任务补充所需记录，详情见[项目升级说明](references/release-history.md)。
 
 ## 开始使用
 
@@ -180,7 +184,7 @@ Windows与Linux共用源文件；跨平台设计不等于所有系统与宿主�
 | [AGENTS.md](AGENTS.md) | 维护本仓库源码的指令，适用范围见 [Codex说明](docs/setup-codex.md#5-维护这份技能源码) |
 | [references/](references/) | 研究、写作、图表、PPT制作、项目记忆与适配说明 |
 | [assets/](assets/) | Word空白底稿、JSON契约、视觉与偏好配置、项目记忆模板、时间账及验收示例 |
-| [scripts/](scripts/) | 安装、项目记忆、内容和讲述路线检查、中英文混排、Word分页、PPTX清单、视觉审查及有限修复 |
+| [scripts/](scripts/) | 安装、项目记忆、内容和讲述路线检查、中文措辞与数字、混排、Word分页、PPTX清单、视觉审查及有限修复 |
 | [agents/openai.yaml](agents/openai.yaml) | 可选的Codex界面信息，核心流程不依赖它 |
 | [docs/](docs/) | 宿主安装入口与验证范围 |
 | [tests/](tests/) | 随仓库提供的回归检查；具体覆盖范围见验证说明 |
@@ -208,4 +212,4 @@ git diff --cached --check
 
 本仓库以 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh)（署名-非商业性使用）授权，完整条款见 [LICENSE](LICENSE)。允许非商业使用、修改与再分发；**禁止商用**；**分发或二次开发（含改编、衍生作品）对外提供时，须署名并引用本源仓库** [amunlau/research-to-report-and-briefing](https://github.com/amunlau/research-to-report-and-briefing)。外部工具与引用材料仍遵循各自许可。商业使用请联系仓库维护者另行授权。
 
-格式依据 [Agent Skills规范](https://agentskills.io/specification)。[Codex技能文档](https://learn.chatgpt.com/docs/build-skills)核对于 2026-12-17，[Claude Code技能文档](https://code.claude.com/docs/en/skills)核对于 2026-10-21。宿主规则变化时以实际版本为准。无需把本包复制到 `AGENTS.md` 或 `CLAUDE.md`，也无需先制作插件才能在本地使用。
+格式依据 [Agent Skills规范](https://agentskills.io/specification)。[Codex技能文档](https://learn.chatgpt.com/docs/build-skills)核对于2026-12-17，[Claude Code技能文档](https://code.claude.com/docs/en/skills)核对于2026-10-21。宿主规则变化时以实际版本为准。无需把本包复制到 `AGENTS.md` 或 `CLAUDE.md`，也无需先制作插件才能在本地使用。

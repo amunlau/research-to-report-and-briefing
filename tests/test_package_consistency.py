@@ -28,6 +28,23 @@ class PackageConsistency(unittest.TestCase):
         for path in ('CHANGELOG.md', 'references/release-history.md'):
             self.assertRegex(read(path), r'(?m)^## v' + re.escape(version) + r'(?:$|：)')
 
+    def test_host_guides_and_chinese_defaults(self):
+        version = re.search(r'^  version: "([^"]+)"$', read('SKILL.md'), re.M)[1]
+        for path in ('docs/setup-codex.md', 'docs/setup-claude-code.md'):
+            self.assertIn(f'当前工作区的包内标识为`{version}`', read(path))
+        profile = json.loads(read('assets/preference-profile.example.json'))
+        self.assertEqual(profile['language'], 'zh-CN')
+        self.assertEqual(profile['writing']['report_format']['title_separator'], 'space_or_tab_only')
+        self.assertIn('no_direct_questions_by_default', profile['headings'])
+        templates = json.loads(read('assets/memory-templates.json'))['templates']
+        for key in ('standards', 'quality'):
+            self.assertIn('疑问句', templates[key])
+            self.assertIn('半角空格或Tab', templates[key])
+
+    def test_chinese_fixture_preserves_paragraph_boundaries(self):
+        cases = {c['id']: c for c in json.loads(read('tests/chinese-writing/inputs.json'))['cases']}
+        self.assertEqual(cases['Z06']['material'].splitlines()[:2], ['### 方案比较', '**减少访存**'])
+
     def test_case_inputs_have_matching_expectations(self):
         def case_ids(path):
             cases = json.loads(read(path))['cases']

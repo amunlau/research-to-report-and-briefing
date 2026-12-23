@@ -56,6 +56,73 @@ class SetupInputEdges(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('word-report-base.docx', str(result['package_problems']))
 
+    def test_fullwidth_heading_separator_is_not_installable(self):
+        from zipfile import ZipFile
+        path = self.source / 'assets/word-report-base.docx'
+        with ZipFile(path) as archive:
+            parts = {name: archive.read(name) for name in archive.namelist()}
+        xml = 'word/numbering.xml'
+        parts[xml] = parts[xml].replace('第%1章"'.encode(), '第%1章&#x3000;"'.encode())
+        with ZipFile(path, 'w') as archive:
+            for name, data in parts.items():
+                archive.writestr(name, data)
+        code, result = self.check_cli()
+        self.assertEqual(code, 1)
+        self.assertIn('numbering', str(result['package_problems']))
+
+    def test_missing_heading_level_is_not_installable(self):
+        from zipfile import ZipFile
+        from xml.etree import ElementTree as ET
+        path = self.source / 'assets/word-report-base.docx'
+        with ZipFile(path) as archive:
+            parts = {name: archive.read(name) for name in archive.namelist()}
+        ns = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+        xml = 'word/numbering.xml'
+        node = ET.fromstring(parts[xml])
+        base = node.find(ns+'abstractNum')
+        base.remove(base.findall(ns+'lvl')[-1])
+        parts[xml] = ET.tostring(node)
+        with ZipFile(path, 'w') as archive:
+            for name, data in parts.items():
+                archive.writestr(name, data)
+        code, result = self.check_cli()
+        self.assertEqual(code, 1)
+        self.assertIn('numbering', str(result['package_problems']))
+
+    def test_word_heading_check_resolves_the_used_numbering(self):
+        from xml.etree import ElementTree as ET
+        from zipfile import ZipFile
+        path = self.source / 'assets/word-report-base.docx'
+        with ZipFile(path) as archive:
+            parts = {name: archive.read(name) for name in archive.namelist()}
+        xml = 'word/numbering.xml'
+        ns = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+        node = ET.fromstring(parts[xml])
+
+        def check_numbering():
+            parts[xml] = ET.tostring(node)
+            with ZipFile(path, 'w') as archive:
+                for name, data in parts.items():
+                    archive.writestr(name, data)
+            return self.check_cli()[0]
+
+        # A separate bullet list does not change the heading styles.
+        bullet = ET.Element(ns+'abstractNum', {ns+'abstractNumId':'99'})
+        level = ET.SubElement(bullet, ns+'lvl', {ns+'ilvl':'0'})
+        ET.SubElement(level, ns+'lvlText', {ns+'val':'□'})
+        node.insert(0, bullet)
+        self.assertEqual(check_numbering(), 0)
+        # The active override replaces its corresponding abstract level.
+        link = node.find(ns+'num')
+        override = ET.SubElement(link, ns+'lvlOverride', {ns+'ilvl':'0'})
+        lvl = ET.SubElement(override, ns+'lvl', {ns+'ilvl':'0'})
+        ET.SubElement(lvl, ns+'lvlText', {ns+'val':'第%1章\\u3000'})
+        ET.SubElement(lvl, ns+'suff', {ns+'val':'nothing'})
+        self.assertEqual(check_numbering(), 1)
+        link.remove(override)
+        link.find(ns+'abstractNumId').set(ns+'val','500')
+        self.assertEqual(check_numbering(), 1)
+
     def put_json(self, raw):
         (self.source / 'edge.json').write_text(raw, encoding='utf-8')
 
@@ -249,7 +316,7 @@ class SetupInputEdges(unittest.TestCase):
 
     def test_package_resolves_parentheses_relative_paths_and_encoded_destinations(self):
         reference = self.source / 'references/a(b).md'
-        reference.parent.mkdir()
+        reference.parent.mkdir(exist_ok=True)  # Required references may already create it.
         reference.write_text('[back](../SKILL.md)\n', encoding='utf-8')
         self.entry.write_text(self.front + '\n'.join((
             '[bare](references/a(b).md)', r'[escaped](references/a\(b\).md)',

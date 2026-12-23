@@ -22,6 +22,7 @@ LIMITS = [
     "只定位候选，不能认定设计有误或听众已经理解。经内容与实际渲染复核后再决定是否修改。",
     "几何只查可测顶层形状。原生文本含组内及表格，字号查直接属性及本地默认，颜色只统计显式纯RGB。",
     "不还原母版继承、旋转、动画、图像和独立图表内部或真实换行。框容量为粗估，逻辑角色和空格需复核。",
+    "question_title与question_text提示各级题目和正文中的疑似直接问句。角色为推测，两类均须复核，口播备注排除此项。",
     "文字检查最多列500条，比较前4000种短标签，最多展示64种文字色。",
     "仅统计显式纯色 RGB 矩形。文本框相交不是字形压盖。重复结构可以用于比较或连续推导。",
     "默认跳过隐藏页，页号仍按文件顺序。结果不代替实际放映路线走读。",
@@ -185,7 +186,8 @@ def scan(archive, inventory, expect_notes, page_spec=None):
             ('repeated_notes', [v for v in repeated_notes.values() if len(v) >= 2], '多页备注相同，核对是否仍贴合实际画面。')]:
         for seq in hits:
             findings.append(dict(code=code, pages=seq, detail=detail))
-    return dict(input=inventory['input'], page_filter=page_spec, typography=typography.summary(), visible_pages=pages, fill_counts=dict(palette),
+    return dict(input=inventory['input'], page_filter=page_spec, typography=typography.summary(),
+                chinese_review=typography.chinese.summary(), visible_pages=pages, fill_counts=dict(palette),
                 findings=findings, limits=LIMITS, warnings=inventory['warnings'])
 
 

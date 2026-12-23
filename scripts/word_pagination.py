@@ -4,7 +4,7 @@ import re
 from inspect_pptx import local
 
 
-def pagination(document, styles):
+def pagination(document, styles, *, heading_levels=None):
     """Inspect direct body paragraphs. Keep ordinals consistent with review_text."""
     ns = document.tag[:-len('document')]
     body = document.find(ns + 'body')
@@ -97,6 +97,8 @@ def pagination(document, styles):
         i = order[paragraph]
         props = prop(paragraph, 'pPr')
         level, force, keep, together = formatting(props)
+        if level and heading_levels is not None:
+            heading_levels[i] = level
         if force:
             pending.add('pageBreakBefore')
         content = False

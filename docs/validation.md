@@ -1,10 +1,23 @@
 # 验证范围与复核方法
 
-当前版本：**v4.1.0**。
+当前版本：**v4.2.0**。
 
 本页记录当前工作区的实际检查、仓库中可复用的回归与各版本历史验证，以及仍需在实际环境中完成的工作。历史版本和结果不改写；历史结果只对应当时文件，不能自动证明后续修改仍然通过。
 
-## v4.1.0工作区一致性复核
+## v4.2.0中文科技表达专项
+
+基线为`ef3047f`，其Git标签为`v4.2.0`，原包内标识为`4.1.0`。本轮修正当前标识并验证旧项目保留来源。
+
+- 正式行文复核覆盖Word多级标题、继承样式、图表题注、PPT副标题与页内模块、正文、无问号问句、间接表述和独立口语稿。报告查看`chinese_review.findings`，PPT查看`findings`，两者均需复核`question_title`与`question_text`。备注不提示问句，其他语言检查仍保留。
+
+- [页题与分隔测试](../tests/test_chinese_text.py)覆盖有无问号的页题、正文与备注中的问题、跨文字片段的方框、Word编号定义及正常Tab。[底稿回归](../tests/test_word_report_base.py)按原字符核对四级编号，禁止先去掉空白再比较。在同时含各级标题和正文问题的合成样本中，报告提示3处标题或题注、1处正文和4级全角分隔。PPT提示2处页题、2处模块小标题和1处正文。修正稿经Word与PowerPoint渲染复核。
+
+- [中文行为任务](../tests/chinese-writing/README.md)覆盖起草、仅审阅、普通润色、页内标签、备注和权限。最初18项公开题及补充的3项正式行文题均已作答和自查，未做独立盲测。另用同步队列教学例检查标题、读序和时刻。
+- [候选检查回归](../tests/test_chinese_text.py)覆盖段落与跨样式片段、独立单元格、页眉、备注、编号与题注、异常标签及原文保护。两个入口均新增独立的 `chinese_review`。检查该对象的 `count`、`truncated` 和 `findings`，不能用旧的空格计数代替。
+- 在Windows上用Word和PowerPoint 16.0分别渲染一页连续正文及两页含表格的示例。缩短表头后确认无单字换行，按页对照备注。修正“表1”与题名之间的必要空隙被误报的问题。样本用于检查文字和版式，不代表普遍的听众效果。
+- 复核时从同一Git基线导出独立目录，应用完整工作区补丁，逐文件比对、运行下方检查并验证两种项目级安装。脚本和模板操作限于隔离副本。
+
+## 历史复核：v4.1.0工作区一致性复核
 
 本轮以`a810806`为基线。入口、项目助手和当前版本说明统一为v4.1.0。历史记录中的版本、检查结果及当时的暂存状态仅适用于对应轮次。
 
@@ -364,12 +377,12 @@ Windows Python 3.14.7下，修前67项既有回归通过，新增检查复现问
 
 | 命令 | 检查什么 | 不证明什么 |
 | --- | --- | --- |
-| `python -B scripts/setup_skill.py check` | 必需资源、Word底稿ZIP与关键部件、内部文件引用、JSON、Python语法及环境候选 | 完整 Agent Skills 规范、宿主已加载、引擎可用或版面正确 |
+| `python -B scripts/setup_skill.py check` | 必需资源、Word底稿ZIP、关键部件与编号分隔、内部文件引用、JSON、Python语法及环境候选 | 完整 Agent Skills 规范、宿主已加载、引擎可用或版面正确 |
 | `python -B -m unittest discover -s tests -p "test_*.py"` | 仓库内所有匹配的自动回归，使用本地隔离夹具 | 真实研究质量、Linux实机、宿主加载或Office渲染 |
 | `python -B tests/test_project_memory.py` | 27 项项目记忆回归，使用隔离临时目录 | 内容审计、PPTX 提取与安装助手的全部行为 |
 | `python -B tests/test_runtime_helpers.py` | 17 项内容审计、Schema文字约束、PPTX 提取及安装行为回归，使用隔离夹具 | 事实真实性、完整OOXML规范、宿主加载或实际PPT渲染 |
-| `python -B scripts/review_text.py --file report.docx` | 检查Word或UTF-8文本中的混排空格。DOCX另看`pagination`中的小节强制分页和段落绑定 | 自然换页、实际留白、专业图清晰度和论证完整性 |
-| `python -B scripts/review_pptx.py --pptx slides.pptx` | 自备PPTX的版式、字级、混排及备注提示，可加`--pages 2-3,7`按文件页序复查 | 模板继承、图片内字、实际可读性和演讲效果 |
+| `python -B scripts/review_text.py --file report.docx` | 检查Word或UTF-8文本的混排、`report_spacing`分隔和`chinese_review`中文候选。独立口语稿用`--role speech`跳过问句提示。DOCX另看`pagination`中的小节强制分页和段落绑定 | 自然换页、实际留白、专业图清晰度和论证完整性 |
+| `python -B scripts/review_pptx.py --pptx slides.pptx` | 自备PPTX的版式、字级、混排、各级题目和正文问句、中文候选及备注提示，可加`--pages 2-3,7`按文件页序复查 | 模板继承、图片内字、实际可读性和演讲效果 |
 | `git diff --check` | 未暂存修改的空白问题 | 逻辑、事实、安装或运行正确 |
 | `git diff --cached --check` | 暂存修改的空白问题 | 同上 |
 
@@ -377,7 +390,7 @@ Windows Python 3.14.7下，修前67项既有回归通过，新增检查复现问
 
 后续补充的`test_content_audit_edges.py`覆盖可选素材指纹、传递依赖、限定语可见性、同段富文本及独立正文边界、嵌套样式排除、大数值几何与舍入容差、ID作用域、引用循环、最终映射的块覆盖/相对页序/重复页及多文件和部分导出边界；`test_memory_install_edges.py`覆盖读取中替换、快照绑定完整性、原字节保留、特殊文件名的历史回查链接、无变化分支的候选类型校验、控制字符路径拒绝及安装/清理失败诊断；`test_pptx_identity.py`覆盖PPTX正常文件与等长、保留时间的替换检测。也可用`python -B tests/<文件名>`单独运行相应文件。
 
-自然语言规则另有[中文写作](../tests/writing-coherence/README.md)、[备注与页面联动](../tests/speaker-notes/README.md)及[PPT用语与理解对应](../tests/ppt-language-clarity/README.md)行为夹具。按各组说明先执行真实文本任务，再核对独立语义预期；它们不会由上述`unittest`命令自动运行，也不把JSON解析成功算作表达验证。
+自然语言规则另有[中文科技表达](../tests/chinese-writing/README.md)、[中文写作](../tests/writing-coherence/README.md)、[备注与页面联动](../tests/speaker-notes/README.md)及[PPT用语与理解对应](../tests/ppt-language-clarity/README.md)行为夹具。按各组说明先执行真实文本任务，再核对独立语义预期；它们不会由上述`unittest`命令自动运行，也不把JSON解析成功算作表达验证。
 
 `test_input_contracts.py`覆盖冻结清单与匹配配置的交叉核对、后续配置变更、Unicode代理项、JSON深度和更新前拒绝；`test_inspector_edges.py`覆盖实际DTD/实体与普通文本的区分、XML编码和容量边界、输出写入/刷新/关闭失败及并发替换保护；`test_setup_input_edges.py`覆盖JSON输入、受控诊断和Markdown括号链接。测试会创建隔离临时目录；需要可写的临时位置，权限失败不能据此判定业务实现错误。
 

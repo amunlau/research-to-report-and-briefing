@@ -67,7 +67,7 @@ calculation：表达式、输入、单位、舍入和结果检查记录（需要
 `deck.pages`的数组顺序就是计划页序。`deck.mode`显式记录用途，未指定时按hybrid规划；可选`deck.notes_enabled`省略时按true，用户明确关闭时写false。JSON Schema中的default仅表达约定，不会自动生成正文或备注。每页包含`id/role/archetype/title/takeaway/fact_ids/asset_ids/blocks/reading_path/speaker_notes/author_explainer_refs/density/evidence_exceptions`。
 
 - `role`区分`title/section/core/detail/appendix/summary`；内容页围绕本次解释或论证任务组织，可以包含多个证据块。封面、章节导航与过渡页按定位和衔接安排，不强制套入技术问题；沿用现有角色枚举。
-- `title`写可用的页面概要、具体问题或有据观点，并联系全场主旨。`takeaway`记录读者需要形成的核心认识或问题边界，供组织内容使用；不要求它是强结论或在页上重复打印。不放“这里填写结论”等制作指令。
+- `title`直接概括页面内容或陈述有据观点，默认禁用疑问句。分区小标题、图表题名与可见正文同样直述。内部引导问题留在讲述规划中，口播可按需提问。`takeaway`记录读者需要形成的核心认识或问题边界，供组织内容使用；不要求它是强结论或在页上重复打印。不放“这里填写结论”等制作指令。
 - `speaker_notes`默认保存可直接照读的完整口语稿，与最终本页`reading_path`和实际图表布局一致。制作中按[双向设计](slide-notes-alignment.md)允许备注反向调整页面，不能长时间脱离可见内容；每页讲清楚为硬要求，总时长为软目标，不设默认秒数或统一字数。只有用户关闭备注，或当前尚在规划未成稿时，才按相应状态留空；未成稿不能当作备注已交付。
 - 每块有`id/kind/content/fact_ids/asset_ids/target_editability`。`content`是最终可用文字、表格数据、图注、方程或结构描述，可以是字符串或结构化对象；不把研究任务指令作为读者文字。
 - `kind`区分`text/table/chart/figure/diagram/equation/source/callout`；编辑目标为`native-text/native-shape/native-table/native-chart/native-formula/image`。目标和实际导出分别记录，不能仅凭计划宣称实现。
